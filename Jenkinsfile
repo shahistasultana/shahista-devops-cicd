@@ -5,32 +5,30 @@ pipeline {
         AWS_ACCOUNT_ID        = '491960540448'
         AWS_DEFAULT_REGION    = 'ap-southeast-2'
         ECR_REPO_NAME         = 'shahista-flask-app'
-        IMAGE_TAG             = "${BUILD_NUMBER}"
         ECR_URI               = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPO_NAME}"
-        AWS_ACCESS_KEY_ID     = credentials('aws-access-key-id')
-        AWS_SECRET_ACCESS_KEY = credentials('AWS_Secret_access_key')
+        IMAGE_TAG             = "${BUILD_NUMBER}"
     }
 
     stages {
-        stage('Checkout') {
+        stage('1. Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Unit Test Gate') {
+        stage('2.Unit Test Gate') {
             steps {
                 sh '''
                     python3 -m venv .venv
                     . .venv/bin/activate
                     pip install --upgrade pip
-                    pip install -r requirements.txt pytest
+                    pip install -q -r requirements.txt pytest
                     PYTHONPATH=. pytest -v
                 '''
             }
         }
 
-        stage('Build Docker Image') {
+        stage('3. Build Docker Image') {
             steps {
                 sh "docker build -t ${ECR_REPO_NAME}:${IMAGE_TAG} ."
                 sh "docker tag ${ECR_REPO_NAME}:${IMAGE_TAG} ${ECR_URI}:${IMAGE_TAG}"
@@ -38,8 +36,17 @@ pipeline {
             }
         }
 
-        stage('Push to AWS ECR') {
+        stage('4. Push to AWS ECR') {
             steps {
+                 withCredentials([
+string(credentialsId: 'aws-access-key-id', variable:
+
+'AWS_ACCESS_KEY_ID'),
+
+string(credentialsId: 'aws-secret-access-key', variable:
+
+'AWS_SECRET_ACCESS_KEY')
+]) {
                 sh '''
                     set -e
             PASS=$(aws ecr get-login-password --region ${AWS_DEFAULT_REGION})
@@ -51,15 +58,21 @@ pipeline {
         }
     }
 
-    post {
-        always {
-            sh 'rm -rf .venv'
-        }
-        success {
-            echo "CI Pipeline succeeded! Image pushed: ${ECR_URI}:${IMAGE_TAG}"
-        }
-        failure {
-            echo "CI Pipeline failed! Check stage logs for errors."
-        }
+stage('5. Deploy to AWS EC2') {
+  steps {
+    withCredentials([string(credentialsId: 'ec2-public-ip', variable: 'EC2_HOST')]) {
+      sshagent(credentials: ['ec2-ssh-key']) {
+        sh '''
+          set -e
+          ssh -o StrictHostKeyChecking=no ubuntu@${EC2_HOST} "
+            aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
+            docker pull ${ECR_URI}:latest
+            docker stop shahista-flask-app || true
+            docker rm shahista-flask-app || true
+            docker run -d --name shahista-flask-app -p 80:5000 ${ECR_URI}:latest
+          "
+        '''
+      }
     }
+  }
 }
