@@ -2,20 +2,20 @@ pipeline {
 agent any 
 environment { 
 AWS_ACCOUNT_ID        = '491960540448' 
-AWS_DEFAULT_REGION    = 'ap- south-1' 
-ECR_REPO_NAME         = 'shahista- flask- app' 
-IMAGE_TAG             = '$ {BUILD_NUMBER}' 
-ECR_URI               = "$ {AWS_ACCOUNT_ID}.dkr.ecr. $ 
-{AWS_DEFAULT_REGION}.amazonaws.com/ $ {ECR_REPO_NAME}" 
-AWS_ACCESS_KEY_ID     = credentials('aws- access- key- id') 
-AWS_SECRET_ACCESS_KEY = credentials('aws- secret- access- key') 
+AWS_DEFAULT_REGION    = 'ap-south-1' 
+ECR_REPO_NAME         = 'shahista-flask-app' 
+IMAGE_TAG             = '${BUILD_NUMBER}' 
+ECR_URI               = "${AWS_ACCOUNT_ID}.dkr.ecr.$ 
+{AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPO_NAME}" 
+AWS_ACCESS_KEY_ID     = credentials('aws-access-key-id') 
+AWS_SECRET_ACCESS_KEY = credentials('AWS_Secret_access_key') 
     } 
 stages { 
 stage('Checkout') { 
 steps { 
-            } 
-        } 
-checkout scm 
+checkout scm
+    }
+} 
 stage('Unit Test Gate') { 
 steps { 
 sh ''' 
@@ -29,20 +29,19 @@ PYTHONPATH=. pytest -v
         } 
 stage('Build Docker Image') { 
 steps { 
-sh "docker build -t $ {ECR_REPO_NAME}: $ {IMAGE_TAG} ." 
-sh "docker tag $ {ECR_REPO_NAME}: $ {IMAGE_TAG} $ {ECR_URI}: $ 
-{IMAGE_TAG}" 
-            } 
-        } 
+sh "docker build -t ${ECR_REPO_NAME}:${IMAGE_TAG} ." 
+sh "docker tag ${ECR_REPO_NAME}:${IMAGE_TAG} $ {ECR_URI}: ${IMAGE_TAG}" 
 sh "docker tag $ {ECR_REPO_NAME}: $ {IMAGE_TAG} $ {ECR_URI}:latest" 
+       }
+    }
 stage('Push to AWS ECR') { 
 steps { 
 sh ''' 
-aws ecr get- login- password -- region $ {AWS_DEFAULT_REGION} | 
-docker login -- username AWS -- password- stdin $ {AWS_ACCOUNT_ID}.dkr.ecr. $ 
+aws ecr get- login- password -- region ${AWS_DEFAULT_REGION} | 
+docker login -- username AWS -- password- stdin ${AWS_ACCOUNT_ID}.dkr.ecr. $ 
 {AWS_DEFAULT_REGION}.amazonaws.com 
-docker push $ {ECR_URI}: $ {IMAGE_TAG} 
-docker push $ {ECR_URI}:latest 
+docker push ${ECR_URI}:${IMAGE_TAG} 
+docker push ${ECR_URI}:latest 
 ''' 
             } 
         } 
@@ -52,7 +51,7 @@ always {
         } 
 sh 'rm -rf .venv' 
 success { 
-echo "CI Pipeline succeeded! Image pushed: $ {ECR_URI}: $ {IMAGE_TAG}" 
+echo "CI Pipeline succeeded! Image pushed: ${ECR_URI}:${IMAGE_TAG}" 
         } 
 failure { 
 echo "CI Pipeline failed! Check stage logs for errors." 
