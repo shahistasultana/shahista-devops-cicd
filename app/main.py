@@ -22,8 +22,4 @@ def health():
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD
     app.run(host="0.0.0.0", port=5000, debug= False)
-=======
-    app.run(host="0.0.0.0", port=5000, debug=True)
->>>>>>> 72a1623 (Initial Flask DevOps monitoring application)
