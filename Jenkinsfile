@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         AWS_ACCOUNT_ID        = '491960540448'
-        AWS_DEFAULT_REGION    = 'ap-south-1'
+        AWS_DEFAULT_REGION    = 'ap-southeast-2'
         ECR_REPO_NAME         = 'shahista-flask-app'
         IMAGE_TAG             = "${BUILD_NUMBER}"
         ECR_URI               = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPO_NAME}"
