@@ -21,3 +21,11 @@ using an automated CI/CD pipeline.
 4. Build a Docker image.
 5. Automate CI/CD using Jenkins.
 6. Deploy the application on AWS EC2.
+
+
+Deployment and Architecture
+​Pipeline Flow: GitHub Webhook -> Jenkins CI/CD -> Docker Build & Push -> EC2 Deploy
+​AWS Region: ap-southeast-2
+​ECR Repository URI: 491960540448.dkr.ecr.ap-southeast-2.amazonaws.com/shahista-flask-app
+​Port Mapping: 80:5000
+​Health Check Endpoint: /health
