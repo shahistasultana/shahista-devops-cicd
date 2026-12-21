@@ -71,6 +71,7 @@ pipeline {
 
                                 docker run -d \
                                   --name shahista-flask-app \
+                                  --restart unless-stopped\
                                   -p 80:5000 \
                                   ${ECR_URI}:latest
                             "
